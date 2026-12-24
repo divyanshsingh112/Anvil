@@ -1,4 +1,4 @@
-import { classifyArchetype, type ClassificationResult } from "../archetype-classifier";
+import { classifyArchetype, type ArchetypeLabel, type ClassificationResult } from "../archetype-classifier";
 
 /**
  * Lazy daily archetype recomputation.
@@ -31,7 +31,7 @@ export async function triggerLazyArchetypeClassification(
         // Already computed today — return cached
         return {
           result: {
-            archetype: (profile.behavioralArchetype as any) || "insufficient_data",
+            archetype: (profile.behavioralArchetype as ArchetypeLabel) || "insufficient_data",
             features: null, // not re-fetched for cached responses
             classifierVersion: 1,
             confidence: { completionsCount: 0, accountAgeDays: 0 },

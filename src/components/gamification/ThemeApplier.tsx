@@ -1,20 +1,23 @@
 "use client";
 
 import { useEffect } from "react";
+import { useSession } from "next-auth/react";
 import { useUserStore } from "@/store/useUserStore";
 import { useShopStore, applyTheme } from "@/store/useShopStore";
 
 export default function ThemeApplier() {
+  const { status } = useSession();
   const activeThemeName = useUserStore((state) => state.activeTheme);
   const inventory = useShopStore((state) => state.inventory);
   const fetchInventory = useShopStore((state) => state.fetchInventory);
   const fetchUserStats = useUserStore((state) => state.fetchUserStats);
 
-  // Fetch stats and inventory on app mount to ensure theme loads
+  // Fetch stats and inventory only once authenticated to avoid 401 calls on auth pages
   useEffect(() => {
+    if (status !== "authenticated") return;
     fetchUserStats();
     fetchInventory();
-  }, [fetchUserStats, fetchInventory]);
+  }, [status, fetchUserStats, fetchInventory]);
 
   // Apply theme when inventory or activeThemeName updates
   useEffect(() => {

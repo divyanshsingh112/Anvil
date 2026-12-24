@@ -73,8 +73,8 @@ STRICT FORMAT RULES:
       actionableTip: parsed.actionableTip || "Try adjusting your habit schedule by 1-2 hours.",
       isFallback: false,
     };
-  } catch (error: any) {
-    console.error("[Gemini API Error]:", error?.message || error);
+  } catch (error: unknown) {
+    console.error("[Gemini API Error]:", error instanceof Error ? error.message : error);
     return getFallbackAutopsy();
   }
 }

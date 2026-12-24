@@ -39,7 +39,7 @@ export async function GET() {
           avatarUrl: string | null;
           gender: string | null;
           level: number;
-          xp: any;
+          xp: number | bigint | { toString(): string };
         },
         index: number
       ) => ({

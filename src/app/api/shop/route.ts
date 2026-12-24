@@ -53,7 +53,7 @@ export async function GET() {
         type: string;
         priceCoins: number;
         description: string;
-        cssVariables: any;
+        cssVariables: unknown;
         isLimited: boolean;
         availableUntil: Date | null;
       }) => ({

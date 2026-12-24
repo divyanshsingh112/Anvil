@@ -2,11 +2,18 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(request: NextRequest) {
+  let baseUrl = process.env.NEXTAUTH_URL;
+  if (!baseUrl || (process.env.NODE_ENV === "production" && baseUrl.includes("localhost"))) {
+    baseUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "https://anvilapp.online";
+  }
+
   const { searchParams } = new URL(request.url);
   const token = searchParams.get("token");
 
   if (!token) {
-    return NextResponse.redirect(new URL("/login?error=InvalidVerificationToken", request.url));
+    return NextResponse.redirect(`${baseUrl}/login?error=InvalidVerificationToken`);
   }
 
   try {
@@ -23,7 +30,7 @@ export async function GET(request: NextRequest) {
           where: { token },
         });
       }
-      return NextResponse.redirect(new URL("/login?error=InvalidVerificationToken", request.url));
+      return NextResponse.redirect(`${baseUrl}/login?error=InvalidVerificationToken`);
     }
 
     // Single-use token: Update user emailVerified and delete token atomically
@@ -45,9 +52,9 @@ export async function GET(request: NextRequest) {
       });
     });
 
-    return NextResponse.redirect(new URL("/login?verified=true", request.url));
+    return NextResponse.redirect(`${baseUrl}/login?verified=true`);
   } catch (error) {
     console.error("[verify-email] Error processing token:", error);
-    return NextResponse.redirect(new URL("/login?error=InvalidVerificationToken", request.url));
+    return NextResponse.redirect(`${baseUrl}/login?error=InvalidVerificationToken`);
   }
 }

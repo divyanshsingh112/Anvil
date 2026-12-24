@@ -169,9 +169,9 @@ export default function AdminUsersPage() {
             totalPages: 1,
           });
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         if (isMounted) {
-          setError(err.message || "Failed to load users");
+          setError(err instanceof Error ? err.message : "Failed to load users");
         }
       } finally {
         if (isMounted) {
@@ -272,8 +272,8 @@ export default function AdminUsersPage() {
       setTimeout(() => {
         closeManageModal();
       }, 900);
-    } catch (err: any) {
-      setModalError(err.message || "An error occurred");
+    } catch (err: unknown) {
+      setModalError(err instanceof Error ? err.message : "An error occurred");
     } finally {
       setIsSaving(false);
     }
@@ -327,8 +327,8 @@ export default function AdminUsersPage() {
       setTimeout(() => {
         closeDeleteModal();
       }, 1000);
-    } catch (err: any) {
-      setDeleteModalError(err.message || "Failed to delete account");
+    } catch (err: unknown) {
+      setDeleteModalError(err instanceof Error ? err.message : "Failed to delete account");
     } finally {
       setIsDeleting(false);
     }

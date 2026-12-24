@@ -15,7 +15,7 @@ export async function GET() {
     const reportCard = await calculateWeeklyReportCard(session.user.id);
     return NextResponse.json(reportCard, {
       headers: {
-        "Cache-Control": "private, max-age=30",
+        "Cache-Control": "private, max-age=30, stale-while-revalidate=60",
       },
     });
   } catch (error) {

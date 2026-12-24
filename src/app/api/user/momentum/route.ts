@@ -5,6 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { calculateMomentumScore } from "@/lib/momentum-calculator";
 import { getISTDayOfWeek } from "@/lib/date-utils";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     const session = await getServerSession(authOptions);
@@ -53,7 +55,11 @@ export async function GET() {
     // Determine tier
     let tier: "on-fire" | "building" | "slipping" | "fading" | "cold";
     let label = "";
-    let intervention: any = {};
+    let intervention: { type: string; message: string; details: Record<string, unknown> } = {
+      type: "",
+      message: "",
+      details: {},
+    };
 
     if (score >= 80) {
       tier = "on-fire";
@@ -189,7 +195,7 @@ export async function GET() {
       },
       {
         headers: {
-          "Cache-Control": "private, max-age=30",
+          "Cache-Control": "private, max-age=30, stale-while-revalidate=60",
         },
       }
     );

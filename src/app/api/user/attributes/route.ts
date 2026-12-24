@@ -24,13 +24,19 @@ export async function GET() {
 
     const userId = session.user.id;
 
-    // Fetch UserStats and User in parallel
-    const [stats, user] = await Promise.all([
+    // Compute date window upfront so completion rate runs in parallel with stats + user
+    const now = new Date();
+    const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+    const thirtyDaysAgo = new Date(today.getTime() - 29 * 24 * 60 * 60 * 1000);
+
+    // Fetch UserStats, User, and 30-day completion rate in parallel
+    const [stats, user, rateResult] = await Promise.all([
       prisma.userStats.findUnique({ where: { userId } }),
       prisma.user.findUnique({
         where: { id: userId },
         select: { streak: true, longestStreak: true, createdAt: true },
       }),
+      calculateCompletionRate(prisma, userId, thirtyDaysAgo, today),
     ]);
 
     if (!stats || !user) {
@@ -42,19 +48,6 @@ export async function GET() {
         chaScore: 0,
       });
     }
-
-    // Compute accurate overall completion rate for CHA
-    // Use last 30 days as the completion rate window
-    const now = new Date();
-    const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
-    const thirtyDaysAgo = new Date(today.getTime() - 29 * 24 * 60 * 60 * 1000);
-
-    const rateResult = await calculateCompletionRate(
-      prisma,
-      userId,
-      thirtyDaysAgo,
-      today
-    );
 
     const scores = calculateAttributeScores({
       warriorCompletions: stats.warriorCompletions,
@@ -78,7 +71,7 @@ export async function GET() {
       },
       {
         headers: {
-          "Cache-Control": "private, max-age=30",
+          "Cache-Control": "private, max-age=30, stale-while-revalidate=60",
         },
       }
     );

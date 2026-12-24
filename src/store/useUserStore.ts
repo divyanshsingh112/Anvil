@@ -113,7 +113,7 @@ export const useUserStore = create<UserState>((set, get) => ({
   },
 
   markConsentPromptSeen: (consent?: boolean) => {
-    set((state) => ({
+    set(() => ({
       hasSeenConsentPrompt: true,
       ...(typeof consent === "boolean"
         ? {

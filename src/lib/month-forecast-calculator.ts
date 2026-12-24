@@ -71,7 +71,7 @@ export async function calculateMonthForecast(
         const recent = parsed.slice(-7);
         const n = recent.length;
         const xs = recent.map((_, i) => i);
-        const ys = recent.map((e: any) => Number(e.score) || 0);
+        const ys = recent.map((e: { score?: number }) => Number(e.score) || 0);
         const xMean = xs.reduce((a, b) => a + b, 0) / n;
         const yMean = ys.reduce((a, b) => a + b, 0) / n;
 

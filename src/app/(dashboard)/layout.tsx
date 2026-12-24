@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useUserStore } from "@/store/useUserStore";
 import { useEffect, useState } from "react";
 import { signOut } from "next-auth/react";
-import { Swords, ShoppingBag, Trophy, User, Coins, BookOpen, LogOut, Users, Settings, CalendarCheck, Menu, X, ShieldAlert } from "lucide-react";
+import { Swords, ShoppingBag, Trophy, User, Coins, BookOpen, LogOut, Users, Settings, Menu, X, ShieldAlert } from "lucide-react";
 import { useLabels } from "@/hooks/useLabels";
 import ConsentPromptModal from "@/components/modals/ConsentPromptModal";
 
@@ -21,7 +21,7 @@ export default function DashboardLayout({
 
   useEffect(() => {
     fetchUserStats();
-  }, []);
+  }, [fetchUserStats]);
 
   // Close drawer on route change
   useEffect(() => {

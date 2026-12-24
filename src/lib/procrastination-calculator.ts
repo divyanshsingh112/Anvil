@@ -122,6 +122,7 @@ export async function calculateProcrastinationFingerprint(
     archetype?: string;
   }
 ): Promise<FingerprintResult> {
+  void options;
   const { prisma } = await import("./prisma");
 
   const today = targetDateInput ? new Date(targetDateInput) : new Date();
@@ -180,6 +181,7 @@ export async function calculateProcrastinationFingerprint(
       }
     }
   }
+  void totalScheduledSlots;
 
   const completionsCount = nonSkipCompletions.length;
 

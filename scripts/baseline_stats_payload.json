@@ -1,0 +1,21 @@
+{
+  "xp": 0,
+  "level": 1,
+  "coins": 0,
+  "streak": 0,
+  "longestStreak": 0,
+  "activeTheme": "Plain",
+  "streakShieldActive": false,
+  "freeFreezeCharges": 0,
+  "freezeActiveDate": null,
+  "warriorCompletions": 0,
+  "mageCompletions": 0,
+  "rogueCompletions": 0,
+  "trainingDataConsent": true,
+  "trainingConsentUpdatedAt": "2026-08-26T19:51:12.827Z",
+  "hasSeenConsentPrompt": true,
+  "allowChallenges": true,
+  "consistencyScore": 100,
+  "role": "ADMIN",
+  "isSuperAdmin": true
+}

@@ -49,7 +49,6 @@ const MIN_ACCOUNT_AGE_DAYS = 14;
  * Classifies a user into a behavioral archetype.
  * Returns "insufficient_data" if the user doesn't meet minimum thresholds.
  */
-import { PrismaClient } from "@prisma/client";
 import { getISTDayOfWeek, getISTDateParts } from "@/lib/date-utils";
 
 export async function classifyArchetype(
@@ -247,8 +246,8 @@ export async function classifyArchetype(
         const recent = parsed.slice(-7);
         // Simple least-squares slope: Σ(xi - x̄)(yi - ȳ) / Σ(xi - x̄)²
         const n = recent.length;
-        const xs = recent.map((_: any, i: number) => i);
-        const ys = recent.map((entry: any) => Number(entry.score) || 0);
+        const xs = recent.map((_: unknown, i: number) => i);
+        const ys = recent.map((entry: { score?: number }) => Number(entry.score) || 0);
         const xMean = xs.reduce((a: number, b: number) => a + b, 0) / n;
         const yMean = ys.reduce((a: number, b: number) => a + b, 0) / n;
 

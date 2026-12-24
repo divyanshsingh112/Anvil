@@ -58,40 +58,38 @@ export async function calculateCompletionRate(
     return { completions: 0, totalPossible: 0, percentage: 0, hadHabits: false };
   }
 
-  // Fetch habits that existed during any part of the date range:
-  //   - Created on or before the end of the range
-  //   - Not archived before the start of the range (or not archived at all)
-  const habits = await db.habit.findMany({
-    where: {
-      userId,
-      createdAt: { lte: new Date(effectiveEnd.getTime() + 24 * 60 * 60 * 1000 - 1) },
-      OR: [
-        { archivedAt: null },
-        { archivedAt: { gte: startDate } },
-      ],
-    },
-    select: {
-      id: true,
-      scheduledDays: true,
-      createdAt: true,
-      archivedAt: true,
-    },
-  });
-
-  // Fetch completion records within the date range
-  const rawCompletions = await db.completion.findMany({
-    where: {
-      userId,
-      date: {
-        gte: startDate,
-        lte: effectiveEnd,
+  // Fetch habits and completions in parallel (1 round trip instead of 2)
+  const [habits, rawCompletions] = await Promise.all([
+    db.habit.findMany({
+      where: {
+        userId,
+        createdAt: { lte: new Date(effectiveEnd.getTime() + 24 * 60 * 60 * 1000 - 1) },
+        OR: [
+          { archivedAt: null },
+          { archivedAt: { gte: startDate } },
+        ],
       },
-    },
-    select: {
-      habitId: true,
-      date: true,
-    },
-  });
+      select: {
+        id: true,
+        scheduledDays: true,
+        createdAt: true,
+        archivedAt: true,
+      },
+    }),
+    db.completion.findMany({
+      where: {
+        userId,
+        date: {
+          gte: startDate,
+          lte: effectiveEnd,
+        },
+      },
+      select: {
+        habitId: true,
+        date: true,
+      },
+    }),
+  ]);
 
   // Filter completions to only include those matching active habit schedules
   const habitMap = new Map(habits.map((h) => [h.id, h]));

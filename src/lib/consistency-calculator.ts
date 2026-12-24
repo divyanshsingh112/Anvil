@@ -50,6 +50,14 @@ export async function calculateConsistencyScore(
     }),
   ]);
 
+  // Build O(1) lookup set of "habitId|YYYY-MM-DD" completions
+  const completionSet = new Set<string>();
+  for (const c of completions) {
+    const cDate = new Date(c.date);
+    const cStr = `${cDate.getUTCFullYear()}-${String(cDate.getUTCMonth() + 1).padStart(2, "0")}-${String(cDate.getUTCDate()).padStart(2, "0")}`;
+    completionSet.add(`${c.habitId}|${cStr}`);
+  }
+
   let totalScheduledSlots = 0;
   let completedScheduledSlots = 0;
 
@@ -68,14 +76,7 @@ export async function calculateConsistencyScore(
         if (days.includes(dayOfWeek)) {
           totalScheduledSlots++;
 
-          const hasCompletion = completions.some((c: { habitId: string; date: Date }) => {
-            if (c.habitId !== h.id) return false;
-            const cDate = new Date(c.date);
-            const cStr = `${cDate.getUTCFullYear()}-${String(cDate.getUTCMonth() + 1).padStart(2, "0")}-${String(cDate.getUTCDate()).padStart(2, "0")}`;
-            return cStr === dateStr;
-          });
-
-          if (hasCompletion) {
+          if (completionSet.has(`${h.id}|${dateStr}`)) {
             completedScheduledSlots++;
           }
         }

@@ -26,7 +26,6 @@ import {
   Camera,
   AlertCircle,
 } from "lucide-react";
-import AvatarBuilder from "@/components/gamification/AvatarBuilder";
 import ProcrastinationFingerprint from "@/components/dashboard/ProcrastinationFingerprint";
 import ArchetypeCard from "@/components/dashboard/ArchetypeCard";
 import MonthForecastWidget from "@/components/dashboard/MonthForecastWidget";
@@ -64,9 +63,6 @@ export default function ProfilePage() {
     coins,
     streak,
     longestStreak,
-    warriorCompletions,
-    mageCompletions,
-    rogueCompletions,
     fetchUserStats,
   } = useUserStore();
   const labels = useLabels();
@@ -120,8 +116,8 @@ export default function ProfilePage() {
       }
 
       setAvatarUrl(data.avatarUrl);
-    } catch (err: any) {
-      setUploadError(err.message || "Failed to upload avatar");
+    } catch (err: unknown) {
+      setUploadError(err instanceof Error ? err.message : "Failed to upload avatar");
     } finally {
       setIsUploadingAvatar(false);
       if (fileInputRef.current) {

@@ -17,6 +17,7 @@ export const config = {
     "/journal/:path*",
     "/rivals/:path*",
     "/settings/:path*",
+    "/admin/:path*",
   ],
 };
 

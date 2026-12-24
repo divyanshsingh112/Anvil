@@ -17,53 +17,52 @@ export async function calculateMomentumScore(userId: string, targetDateInput?: D
   const today = targetDateInput ? new Date(targetDateInput) : new Date();
   today.setUTCHours(0, 0, 0, 0);
 
-  // 1. Fetch User data
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: {
-      streak: true,
-      longestStreak: true,
-      lastLoginAt: true,
-    },
-  });
+  const start60DaysAgo = new Date(today.getTime() - 60 * 24 * 60 * 60 * 1000);
+
+  // Fetch User, completions, and active habits in parallel (1 round trip instead of 3)
+  const [user, completions, habits] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        streak: true,
+        longestStreak: true,
+        lastLoginAt: true,
+      },
+    }),
+    prisma.completion.findMany({
+      where: {
+        userId,
+        date: {
+          gte: start60DaysAgo,
+          lte: today,
+        },
+      },
+      select: {
+        date: true,
+        timeBucket: true,
+        habitId: true,
+        habit: {
+          select: {
+            class: true,
+            difficulty: true,
+          },
+        },
+      },
+    }),
+    prisma.habit.findMany({
+      where: {
+        userId,
+        OR: [
+          { archivedAt: null },
+          { archivedAt: { gte: start60DaysAgo } },
+        ],
+      },
+    }),
+  ]);
 
   if (!user) {
     throw new Error("User not found for momentum calculation");
   }
-
-  // 2. Fetch completions in the last 60 days
-  const start60DaysAgo = new Date(today.getTime() - 60 * 24 * 60 * 60 * 1000);
-  const completions = await prisma.completion.findMany({
-    where: {
-      userId,
-      date: {
-        gte: start60DaysAgo,
-        lte: today,
-      },
-    },
-    select: {
-      date: true,
-      timeBucket: true,
-      habitId: true,
-      habit: {
-        select: {
-          class: true,
-          difficulty: true,
-        },
-      },
-    },
-  });
-
-  // Fetch active habits (archivedAt is null or archivedAt >= start60DaysAgo)
-  const habits = await prisma.habit.findMany({
-    where: {
-      userId,
-      OR: [
-        { archivedAt: null },
-        { archivedAt: { gte: start60DaysAgo } },
-      ],
-    },
-  });
 
   // --- FACTOR 1: Completion Rate Trend (30%) ---
   // R1: Last 14 days (days 0-13 ago)

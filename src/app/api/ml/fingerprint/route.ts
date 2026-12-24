@@ -6,6 +6,8 @@ import { Prisma } from "@prisma/client";
 import { calculateProcrastinationFingerprint } from "@/lib/procrastination-calculator";
 import { classifyArchetype } from "@/lib/archetype-classifier";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     const session = await getServerSession(authOptions);
@@ -31,7 +33,9 @@ export async function GET() {
     const dbDangerZone = dangerZoneHours === "insufficient_data" ? [] : dangerZoneHours;
     const dbLastMinute = lastMinuteRate === "insufficient_data" ? null : new Prisma.Decimal(lastMinuteRate);
     const dbProcrastination = procrastinationScore === "insufficient_data" ? null : new Prisma.Decimal(procrastinationScore);
-    const dbAvoidance = avoidancePattern as any;
+    const dbAvoidance = avoidancePattern
+      ? (avoidancePattern as unknown as Prisma.InputJsonValue)
+      : Prisma.JsonNull;
 
     await prisma.mlUserProfile.upsert({
       where: { userId },

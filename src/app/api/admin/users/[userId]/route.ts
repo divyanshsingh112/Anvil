@@ -34,7 +34,7 @@ export async function DELETE(
     }
 
     // 3. Parse body and validate confirmEmail
-    let body: any;
+    let body: { confirmEmail?: unknown };
     try {
       body = await request.json();
     } catch {

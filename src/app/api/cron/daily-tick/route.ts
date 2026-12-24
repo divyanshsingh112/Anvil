@@ -80,11 +80,12 @@ export async function POST(request: Request) {
         }
 
         results.processed++;
-      } catch (userErr: any) {
-        console.error(`[Cron Daily-Tick] Error processing user ${user.id}:`, userErr?.message || userErr);
+      } catch (userErr: unknown) {
+        const msg = userErr instanceof Error ? userErr.message : String(userErr);
+        console.error(`[Cron Daily-Tick] Error processing user ${user.id}:`, msg);
         results.errors.push({
           userId: user.id,
-          error: userErr?.message || String(userErr),
+          error: msg,
         });
       }
     }
@@ -94,8 +95,9 @@ export async function POST(request: Request) {
       message: `Daily tick completed for ${results.processed}/${results.totalUsers} users.`,
       results,
     });
-  } catch (error: any) {
-    console.error("[Cron Daily-Tick Error]:", error?.message || error);
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : String(error);
+    console.error("[Cron Daily-Tick Error]:", msg);
     return NextResponse.json(
       { error: "Internal server error during cron tick" },
       { status: 500 }

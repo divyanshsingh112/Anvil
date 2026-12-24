@@ -37,7 +37,7 @@ export async function POST(
     }
 
     // 3. Parse and validate body
-    let body: any;
+    let body: { role?: unknown; permissions?: unknown };
     try {
       body = await request.json();
     } catch {

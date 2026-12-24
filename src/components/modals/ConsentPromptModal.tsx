@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useUserStore } from "@/store/useUserStore";
-import { Sparkles, X, ShieldCheck, Check, Loader2 } from "lucide-react";
+import { Sparkles, X, Check, Loader2 } from "lucide-react";
 
 export default function ConsentPromptModal() {
   const { hasSeenConsentPrompt, lastFetched, markConsentPromptSeen } = useUserStore();

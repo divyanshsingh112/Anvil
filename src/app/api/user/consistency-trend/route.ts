@@ -20,7 +20,7 @@ export async function GET() {
     const trend = await calculateConsistencyTrend(session.user.id);
     return NextResponse.json(trend, {
       headers: {
-        "Cache-Control": "private, max-age=30",
+        "Cache-Control": "private, max-age=30, stale-while-revalidate=60",
       },
     });
   } catch (error) {

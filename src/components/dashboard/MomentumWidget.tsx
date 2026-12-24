@@ -11,7 +11,7 @@ interface MomentumResponse {
   intervention: {
     type: "celebrate" | "encourage" | "challenge" | "rival" | "warning" | "freeze";
     message: string;
-    details: any;
+    details: Record<string, unknown>;
   };
   breakdown: {
     trend: number;
@@ -36,8 +36,8 @@ export default function MomentumWidget() {
         if (!res.ok) throw new Error("Failed to load momentum data");
         const json = await res.json();
         setData(json);
-      } catch (err: any) {
-        setError(err.message);
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : "Failed to load momentum data");
       } finally {
         setIsLoading(false);
       }

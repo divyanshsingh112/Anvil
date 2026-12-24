@@ -29,23 +29,37 @@ function LoginForm() {
     setResendMessage(null);
     setLoading(true);
 
-    const result = await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-    });
+    try {
+      const result = await signIn("credentials", {
+        email,
+        password,
+        redirect: false,
+      });
 
-    setLoading(false);
-
-    if (result?.error) {
-      if (result.error === "EmailNotVerified" || result.error.includes("EmailNotVerified")) {
-        setIsUnverified(true);
-        setError("Please check your email to verify your account before signing in.");
-      } else {
-        setError("Invalid email or password");
+      if (!result || result.error || !result.ok) {
+        const err = result?.error || "";
+        if (err === "EmailNotVerified" || err.includes("EmailNotVerified")) {
+          setIsUnverified(true);
+          setError("Please check your email to verify your account before signing in.");
+        } else if (err === "CredentialsSignin") {
+          setError("Invalid email or password");
+        } else {
+          setError("Unable to reach the authentication service right now. Please try again shortly.");
+        }
+        return;
       }
-    } else {
-      router.push("/dashboard");
+
+      const rawCallback = searchParams.get("callbackUrl");
+      const safeCallback =
+        rawCallback && rawCallback.startsWith("/") && !rawCallback.startsWith("//")
+          ? rawCallback
+          : "/dashboard";
+      router.push(safeCallback);
+      router.refresh();
+    } catch {
+      setError("Network error while signing in. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -152,6 +166,20 @@ function LoginForm() {
           <span className="font-medium">Email change link is invalid or has expired. Please log in and request a new change from Settings.</span>
         </div>
       )}
+
+      {/* Fallback URL Error Banner (e.g. OAuth / NextAuth errors) */}
+      {urlError &&
+        urlError !== "InvalidVerificationToken" &&
+        urlError !== "InvalidEmailChangeToken" && (
+          <div className="flex items-center gap-2.5 p-3 sm:p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs sm:text-sm animate-fadeIn">
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+            <span className="font-medium">
+              {urlError === "AccessDenied"
+                ? "Access denied. Please try signing in with an authorized account."
+                : "Sign-in failed. The authentication service may be temporarily unavailable."}
+            </span>
+          </div>
+        )}
 
       {/* Login Error Banner */}
       {error && (

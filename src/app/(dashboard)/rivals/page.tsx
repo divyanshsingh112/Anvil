@@ -109,7 +109,7 @@ export default function RivalsPage() {
       const res = await fetch(`/api/habits?year=${now.getFullYear()}&month=${now.getMonth() + 1}`);
       if (res.ok) {
         const data = await res.json();
-        setUserHabits(data.map((h: any) => ({ id: h.id, name: h.name })) || []);
+        setUserHabits(data.map((h: { id: string; name: string }) => ({ id: h.id, name: h.name })) || []);
       }
     } catch (e) {
       console.error(e);
@@ -178,8 +178,8 @@ export default function RivalsPage() {
       setSelectedHabitId("");
       setFormSuccess("Challenge sent successfully!");
       fetchActiveAndStats();
-    } catch (err: any) {
-      setFormError(err.message || "Failed to challenge user");
+    } catch (err: unknown) {
+      setFormError(err instanceof Error ? err.message : "Failed to challenge user");
     } finally {
       setIsSubmittingChallenge(false);
     }
@@ -346,7 +346,7 @@ export default function RivalsPage() {
               {formSuccess && <p className="text-xs text-emerald-500 bg-emerald-500/10 p-2 rounded">{formSuccess}</p>}
 
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-bold text-slate-300">Friend's Username or Email:</label>
+                <label className="text-xs font-bold text-slate-300">Friend&apos;s Username or Email:</label>
                 <input
                   type="text"
                   value={searchRival}

@@ -26,7 +26,7 @@ export function getAnonId(userId: string): string {
  * Lazily triggers the export of an anonymized snapshot for a user if they consent.
  * Runs once per day per consenting user.
  */
-export async function exportAnonymizedSnapshot(userId: string): Promise<any> {
+export async function exportAnonymizedSnapshot(userId: string): Promise<unknown> {
   const { prisma } = await import("../prisma");
 
   // 1. Check consent first - EXPLICIT OPT-IN REQUIRED
@@ -168,9 +168,9 @@ export async function exportAnonymizedSnapshot(userId: string): Promise<any> {
       streakLength: user.streak,
       daysSinceLastLogin,
       weekdayVariance,
-      timeOfDayBuckets: timeBuckets as any,
-      classDistribution: classDistribution as any,
-      difficultyDistribution: difficultyDistribution as any,
+      timeOfDayBuckets: timeBuckets as Prisma.InputJsonValue,
+      classDistribution: classDistribution as Prisma.InputJsonValue,
+      difficultyDistribution: difficultyDistribution as Prisma.InputJsonValue,
       momentumScore: user.momentumScore,
       archetypeLabel: mlProfile?.behavioralArchetype || null,
     },

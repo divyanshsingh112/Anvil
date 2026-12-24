@@ -148,8 +148,8 @@ export default function SettingsPage() {
       setTimeout(() => {
         signOut({ callbackUrl: "/login?deleted=true" });
       }, 1200);
-    } catch (err: any) {
-      setDeleteError(err.message || "An error occurred while deleting account");
+    } catch (err: unknown) {
+      setDeleteError(err instanceof Error ? err.message : "An error occurred while deleting account");
       setIsDeletingAccount(false);
     }
   };
@@ -183,8 +183,8 @@ export default function SettingsPage() {
 
       setAvatarUrl(data.avatarUrl);
       setMessage("Profile picture updated successfully!");
-    } catch (err: any) {
-      setError(err.message || "Failed to upload avatar");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to upload avatar");
     } finally {
       setIsUploadingAvatar(false);
       if (fileInputRef.current) {
@@ -232,8 +232,8 @@ export default function SettingsPage() {
       setGender(data.gender || "");
       setAge(data.age !== null && data.age !== undefined ? String(data.age) : "");
       setMessage("Personal information updated successfully!");
-    } catch (err: any) {
-      setError(err.message || "Failed to update profile");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to update profile");
     } finally {
       setIsSavingProfile(false);
     }
@@ -259,8 +259,8 @@ export default function SettingsPage() {
       setConsent(data.trainingDataConsent);
       setUpdatedAt(data.trainingConsentUpdatedAt ? new Date(data.trainingConsentUpdatedAt).toLocaleString() : null);
       setMessage("Privacy settings updated successfully!");
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Failed to update settings");
     } finally {
       setIsSavingConsent(false);
     }
@@ -285,8 +285,8 @@ export default function SettingsPage() {
       const data = await res.json();
       setAllowChallenges(data.allowChallenges);
       setMessage("Duel challenge settings updated successfully!");
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Failed to update settings");
     } finally {
       setIsSavingConsent(false);
     }
@@ -314,8 +314,8 @@ export default function SettingsPage() {
       setCurrentPassword("");
       setNewEmail("");
       setEmailChangeMessage(data.message || "Confirmation link sent to your new email address. Please check your inbox.");
-    } catch (err: any) {
-      setEmailChangeError(err.message || "Something went wrong. Please try again.");
+    } catch (err: unknown) {
+      setEmailChangeError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
       setIsEmailChanging(false);
     }
@@ -338,8 +338,8 @@ export default function SettingsPage() {
 
       setPendingEmail(null);
       setEmailChangeMessage("Pending email change cancelled successfully.");
-    } catch (err: any) {
-      setEmailChangeError(err.message || "Failed to cancel pending change.");
+    } catch (err: unknown) {
+      setEmailChangeError(err instanceof Error ? err.message : "Failed to cancel pending change.");
     } finally {
       setIsCancellingPending(false);
     }
@@ -822,7 +822,7 @@ export default function SettingsPage() {
           <div className="flex items-center justify-between gap-4 bg-slate-950/20 border border-slate-800/40 p-4 rounded-lg">
             <div className="flex-1">
               <p className="text-xs text-slate-300 leading-relaxed font-medium">
-                Help improve Anvil's AI features — share your anonymized habit patterns (never your name, email, or habit names) to help train smarter versions of Anvil's momentum, difficulty, and pattern models for everyone. You can turn this off anytime, and your data is never linked back to your identity.
+                Help improve Anvil&apos;s AI features — share your anonymized habit patterns (never your name, email, or habit names) to help train smarter versions of Anvil&apos;s momentum, difficulty, and pattern models for everyone. You can turn this off anytime, and your data is never linked back to your identity.
               </p>
               {updatedAt && (
                 <p className="text-[10px] text-slate-500 mt-2">
@@ -869,7 +869,7 @@ export default function SettingsPage() {
                     <li>Class completion distribution ratios (e.g., % Warrior vs % Rogue completions).</li>
                     <li>Difficulty level distribution ratios in active habits (e.g., % Adept habits).</li>
                     <li>Your numerical momentum score.</li>
-                    <li>Your general behavioral archetype label, if calculated (e.g., "Night Owl").</li>
+                    <li>Your general behavioral archetype label, if calculated (e.g., &quot;Night Owl&quot;).</li>
                   </ul>
                 </div>
 

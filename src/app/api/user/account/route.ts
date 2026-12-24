@@ -45,7 +45,7 @@ export async function DELETE(request: Request) {
     }
 
     // 4. Parse request body
-    let body: any;
+    let body: { currentPassword?: unknown; confirmEmail?: unknown };
     try {
       body = await request.json();
     } catch {

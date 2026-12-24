@@ -31,12 +31,13 @@ interface ShopStore {
   inventory: InventoryItem[];
   isLoading: boolean;
   error: string | null;
+  inventoryLastFetched: number | null;
 
   fetchShopItems: () => Promise<void>;
   buyItem: (itemId: string) => Promise<void>;
   equipItem: (itemId: string) => Promise<void>;
   consumeFreezeItem: () => Promise<void>;
-  fetchInventory: () => Promise<void>;
+  fetchInventory: (force?: boolean) => Promise<void>;
 }
 
 // Helper function to apply a theme's CSS variables to the document root
@@ -78,6 +79,7 @@ export const useShopStore = create<ShopStore>((set, get) => ({
   inventory: [],
   isLoading: false,
   error: null,
+  inventoryLastFetched: null,
 
   fetchShopItems: async () => {
     set({ isLoading: true, error: null });
@@ -127,7 +129,7 @@ export const useShopStore = create<ShopStore>((set, get) => ({
       useUserStore.setState({ coins: data.coins });
 
       // Refresh inventory and shop item list to sync completely
-      await get().fetchInventory();
+      await get().fetchInventory(true);
       await get().fetchShopItems();
     } catch (err) {
       // Rollback on failure
@@ -176,7 +178,7 @@ export const useShopStore = create<ShopStore>((set, get) => ({
       }
 
       // Sync stores
-      await get().fetchInventory();
+      await get().fetchInventory(true);
       await get().fetchShopItems();
     } catch (err) {
       // Rollback on failure
@@ -202,7 +204,7 @@ export const useShopStore = create<ShopStore>((set, get) => ({
       // Sync user stats
       await useUserStore.getState().fetchUserStats();
       // Sync shop inventory and items
-      await get().fetchInventory();
+      await get().fetchInventory(true);
       await get().fetchShopItems();
     } catch (err) {
       const errorObj = err as Error;
@@ -213,7 +215,11 @@ export const useShopStore = create<ShopStore>((set, get) => ({
     }
   },
 
-  fetchInventory: async () => {
+  fetchInventory: async (force = false) => {
+    const state = get();
+    if (!force && state.inventoryLastFetched && Date.now() - state.inventoryLastFetched < 60_000) {
+      return;
+    }
     set({ isLoading: true, error: null });
     try {
       const res = await fetch("/api/shop/inventory");
@@ -222,7 +228,7 @@ export const useShopStore = create<ShopStore>((set, get) => ({
         throw new Error(errData.error || "Failed to fetch inventory");
       }
       const data = await res.json();
-      set({ inventory: data, isLoading: false });
+      set({ inventory: data, isLoading: false, inventoryLastFetched: Date.now() });
     } catch (err) {
       const errorObj = err as Error;
       set({ error: errorObj.message, isLoading: false });

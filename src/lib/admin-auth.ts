@@ -49,7 +49,7 @@ export type AdminAuthResult = AdminAuthSuccess | AdminAuthFailure;
  */
 export async function requireAdminPermission(
   permission: AdminPermission,
-  sessionOverride?: any
+  sessionOverride?: { user?: { id?: string } } | null
 ): Promise<AdminAuthResult> {
   try {
     const session = sessionOverride !== undefined 

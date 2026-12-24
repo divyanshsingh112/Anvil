@@ -12,7 +12,7 @@ export async function POST(request: Request) {
     }
 
     const userId = session.user.id;
-    let body: any = {};
+    let body: { consent?: unknown } = {};
     try {
       body = await request.json();
     } catch {

@@ -55,6 +55,11 @@ export async function checkAndApplyStreakDecayAndRecharge(
     console.log(`[Streak Shield] Recharged 1 free charge for user ${userId}. Charges: ${user.freeFreezeCharges}`);
   }
 
+  // Fast path: a streak of 0 cannot decay further, so skip the 3 decay queries
+  if (user.streak <= 0) {
+    return user;
+  }
+
   // If user has already completed a habit today, the decay check for yesterday has already been resolved for today.
   const todayCompletionsCount = await tx.completion.count({
     where: { userId, date: today },

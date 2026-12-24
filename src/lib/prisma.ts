@@ -10,6 +10,9 @@ const globalForPrisma = globalThis as unknown as {
 // 1. Default pooled client (PgBouncer port 6543 / transaction pooling) for standard queries
 const createPrismaClient = () => {
   const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+  pool.on("error", (err) => {
+    console.error("[prisma] Pooled client error:", err.message);
+  });
   const adapter = new PrismaPg(pool);
   return new PrismaClient({
     adapter,
@@ -24,6 +27,9 @@ const createPrismaDirectClient = () => {
     connectionString: directUrl,
     max: 1, // Restrict per-lambda direct pool size to prevent connection exhaustion
     idleTimeoutMillis: 5000,
+  });
+  pool.on("error", (err) => {
+    console.error("[prisma] Direct client error:", err.message);
   });
   const adapter = new PrismaPg(pool);
   return new PrismaClient({

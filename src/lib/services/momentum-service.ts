@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { calculateMomentumScore } from "../momentum-calculator";
 
 interface MomentumHistoryEntry {
@@ -83,7 +84,7 @@ export async function triggerLazyMomentumRecalculation(
     await prisma.mlUserProfile.update({
       where: { userId },
       data: {
-        momentumHistory: history as any,
+        momentumHistory: history as unknown as Prisma.InputJsonValue,
         lastComputedAt: today,
       },
     });
@@ -91,7 +92,7 @@ export async function triggerLazyMomentumRecalculation(
     await prisma.mlUserProfile.create({
       data: {
         userId,
-        momentumHistory: history as any,
+        momentumHistory: history as unknown as Prisma.InputJsonValue,
         lastComputedAt: today,
       },
     });

@@ -8,8 +8,25 @@ interface HabitItem {
   name: string;
 }
 
+interface RivalDuel {
+  id: string;
+  challengerId?: string;
+  rivalId?: string;
+  challengerCount?: number;
+  rivalCount?: number;
+  challengerName?: string;
+  rivalName?: string;
+  habitName: string;
+  startDate?: string | null;
+  endDate?: string | null;
+  status?: string;
+  winnerId?: string | null;
+  defeatMessage?: string | null;
+  daysRemaining?: number;
+}
+
 interface RivalCardProps {
-  duel: any;
+  duel: RivalDuel;
   userId: string;
   userHabits?: HabitItem[];
   type: "active" | "pending-incoming" | "pending-outgoing" | "history";
@@ -32,8 +49,8 @@ function RivalCardComponent({
   const [error, setError] = useState("");
 
   const isChallenger = duel.challengerId === userId;
-  const userCount = isChallenger ? duel.challengerCount : duel.rivalCount;
-  const opponentCount = isChallenger ? duel.rivalCount : duel.challengerCount;
+  const userCount = (isChallenger ? duel.challengerCount : duel.rivalCount) ?? 0;
+  const opponentCount = (isChallenger ? duel.rivalCount : duel.challengerCount) ?? 0;
   const opponentName = isChallenger ? (duel.rivalName || "Rival") : (duel.challengerName || "Rival");
 
   // Respond handlers
@@ -51,8 +68,8 @@ function RivalCardComponent({
         throw new Error(err.error || "Failed to decline");
       }
       onActionSuccess?.();
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Request failed");
     } finally {
       setIsDeclining(false);
     }
@@ -81,8 +98,8 @@ function RivalCardComponent({
       }
       setShowHabitSelect(false);
       onActionSuccess?.();
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Request failed");
     } finally {
       setIsAccepting(false);
     }
@@ -105,8 +122,8 @@ function RivalCardComponent({
         throw new Error(err.error || "Failed to submit message");
       }
       onActionSuccess?.();
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Request failed");
     } finally {
       setIsSubmittingDefeatMsg(false);
     }
@@ -273,7 +290,7 @@ function RivalCardComponent({
 
       {type === "pending-outgoing" && (
         <div className="text-xs text-slate-400 bg-slate-800/20 border border-dashed border-slate-800 p-2.5 rounded italic">
-          Waiting for {opponentName} to accept the challenge on "{duel.habitName}"...
+          Waiting for {opponentName} to accept the challenge on &quot;{duel.habitName}&quot;...
         </div>
       )}
 
@@ -291,8 +308,8 @@ function RivalCardComponent({
             <div className="bg-slate-900/60 p-3 rounded border border-slate-800 flex gap-2 items-start mt-1">
               <MessageSquare className="h-3.5 w-3.5 text-purple-400 mt-0.5 shrink-0" />
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-purple-400">Loser's Defeat Message</p>
-                <p className="text-slate-300 italic mt-0.5">"{duel.defeatMessage}"</p>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-purple-400">Loser&apos;s Defeat Message</p>
+                <p className="text-slate-300 italic mt-0.5">&quot;{duel.defeatMessage}&quot;</p>
               </div>
             </div>
           ) : isLoser && !duel.defeatMessage ? (

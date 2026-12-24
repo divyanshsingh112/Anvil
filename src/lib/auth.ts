@@ -1,4 +1,5 @@
 import { NextAuthOptions } from "next-auth";
+import type { Adapter, AdapterUser } from "next-auth/adapters";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
@@ -6,9 +7,9 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 
 const baseAdapter = PrismaAdapter(prisma);
-const adapter = {
+const adapter: Adapter = {
   ...baseAdapter,
-  createUser: (data: any) => {
+  createUser: (data: Omit<AdapterUser, "id">) => {
     const { name, image, ...rest } = data;
     return prisma.user.create({
       data: {
@@ -17,12 +18,12 @@ const adapter = {
         displayName: name || rest.email?.split("@")[0] || "Hero",
         avatarUrl: image || null,
       },
-    });
+    }) as unknown as Promise<AdapterUser>;
   },
 };
 
 export const authOptions: NextAuthOptions = {
-  adapter: adapter as any,
+  adapter,
   providers: [
     CredentialsProvider({
       name: "credentials",
